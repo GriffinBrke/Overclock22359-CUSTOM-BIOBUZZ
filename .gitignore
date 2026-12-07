@@ -79,7 +79,3 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 # lint/reports/
-.gradle/9.1.0/executionHistory/executionHistory.lock
-.gradle/9.1.0/fileHashes/fileHashes.bin
-.gradle/9.1.0/fileHashes/fileHashes.lock
-.gradle/buildOutputCleanup/buildOutputCleanup.lock
