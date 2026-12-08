@@ -25,7 +25,7 @@ import java.util.List;
 public class turret {
     private Limelight3A limelight;
     private ServoEx turret;
-    private final double deadband = 20;
+    private final double deadband = 1.5;//degrees
     private double tx;
 
     public turret(HardwareMap hardwareMap)
@@ -35,7 +35,7 @@ public class turret {
         limelight.setPollRateHz(20);
         limelight.start();
 
-        turret = new SimpleServo(hardwareMap, "turret", -150, 150, AngleUnit.DEGREES);
+        turret = new SimpleServo(hardwareMap, "turret", -160, 160, AngleUnit.DEGREES);
 //        turret = hardwareMap.get(ServoEx.class, "turret");
         //use CR prob
     }
@@ -82,6 +82,18 @@ public class turret {
 
     public void turn()
     {
-        turret.rotateByAngle(tx, AngleUnit.DEGREES);
+        double targetAngle = turret.getAngle(AngleUnit.DEGREES) + tx;
+
+        if (targetAngle > 160)
+        {
+            targetAngle = -160;
+        }
+        else if (targetAngle < -160)
+        {
+            targetAngle = 160;
+        }
+
+        turret.turnToAngle(targetAngle, AngleUnit.DEGREES);
+//        turret.rotateByAngle(tx, AngleUnit.DEGREES);
     }
 }
