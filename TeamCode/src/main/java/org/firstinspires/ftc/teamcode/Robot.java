@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.GlobalVars;
 import org.firstinspires.ftc.teamcode.Subsystems.drivetrain;
+import org.firstinspires.ftc.teamcode.Subsystems.flowerRamp;
 import org.firstinspires.ftc.teamcode.Subsystems.intake;
 import org.firstinspires.ftc.teamcode.Subsystems.midtake;
 import org.firstinspires.ftc.teamcode.Subsystems.shooter;
@@ -29,6 +30,7 @@ public class Robot {
     public final shooter shooter;
     public final turret turret;
     public final drivetrain drivetrain;
+    public final flowerRamp flowerRamp;
     //    public final limelight limelight;
     public final Follower follower;
     public final TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -49,6 +51,7 @@ public class Robot {
         shooter = new shooter(hardwareMap);
         turret = new turret(hardwareMap);
         drivetrain = new drivetrain(hardwareMap);
+        flowerRamp = new flowerRamp(hardwareMap);
 //        limelight = new limelight(hardwareMap);
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 

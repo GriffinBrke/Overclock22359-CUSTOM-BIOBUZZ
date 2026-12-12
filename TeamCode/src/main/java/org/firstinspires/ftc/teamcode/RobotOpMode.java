@@ -31,7 +31,8 @@ public abstract class RobotOpMode extends OpMode {
                 robot.shooter.periodic(robot.distance),
                 robot.intake.periodic(),
                 robot.midtake.periodic(),
-                robot.turret.periodic(robot.panelsTelemetry)
+                robot.turret.periodic(robot.panelsTelemetry),
+                robot.flowerRamp.periodic()
 //                robot.limelight.periodic(robot.panelsTelemetry)
         );
         if (phase == GlobalVars.Phase.TELEOP)

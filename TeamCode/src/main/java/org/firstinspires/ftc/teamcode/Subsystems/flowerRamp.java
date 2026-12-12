@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.Robot;
 
 public class flowerRamp {
     private ServoEx leftRamp, rightRamp;
-    private Robot.Mode mode = Robot.Mode.OFF;
+    public Robot.Mode flowerPosition = Robot.Mode.OFF;
 
     public flowerRamp(HardwareMap hardwareMap)
     {
@@ -24,7 +24,7 @@ public class flowerRamp {
     public Command periodic()
     {
         return infinite(() -> {
-            switch (mode)
+            switch (flowerPosition)
             {
                 case ON:
                     leftRamp.turnToAngle(120, AngleUnit.DEGREES);

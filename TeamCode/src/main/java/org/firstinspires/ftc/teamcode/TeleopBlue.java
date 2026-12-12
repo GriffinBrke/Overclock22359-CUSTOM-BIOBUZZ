@@ -43,10 +43,21 @@ public class TeleopBlue extends RobotOpMode {
 
     public void shooter()
     {
-        if (gamepadEx1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER))
+        if (gamepadEx1.wasJustPressed(GamepadKeys.Button.A))
         {
             shooterMode =
                     shooterMode == Robot.Mode.ON
+                            ? Robot.Mode.OFF
+                            : Robot.Mode.ON;
+        }
+    }
+
+    public void flowerRamp()
+    {
+        if (gamepadEx1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER))
+        {
+            super.robot.flowerRamp.flowerPosition =
+                    super.robot.flowerRamp.flowerPosition == Robot.Mode.ON
                             ? Robot.Mode.OFF
                             : Robot.Mode.ON;
         }
@@ -66,6 +77,7 @@ public class TeleopBlue extends RobotOpMode {
         intake();
         midtake();
         shooter();
+        flowerRamp();
 //        resetPose();
     }
 }

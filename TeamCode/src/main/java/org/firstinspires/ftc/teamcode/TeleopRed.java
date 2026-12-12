@@ -52,6 +52,17 @@ public class TeleopRed extends RobotOpMode {
         }
     }
 
+    public void flowerRamp()
+    {
+        if (gamepadEx1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER))
+        {
+            super.robot.flowerRamp.flowerPosition =
+                    super.robot.flowerRamp.flowerPosition == Robot.Mode.ON
+                            ? Robot.Mode.OFF
+                            : Robot.Mode.ON;
+        }
+    }
+
 //    public void resetPose()
 //    {
 //        if (gamepadEx1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER))
@@ -66,6 +77,7 @@ public class TeleopRed extends RobotOpMode {
         intake();
         midtake();
         shooter();
+        flowerRamp();
 //        resetPose();
     }
 }
