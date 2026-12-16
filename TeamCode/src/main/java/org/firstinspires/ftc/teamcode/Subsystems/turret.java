@@ -58,6 +58,7 @@ public class turret {
             if (result != null && result.isValid())
             {
                 tx = result.getTx();
+                telemetryManager.debug("tx: ", tx);
                 List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
                 for (LLResultTypes.FiducialResult fr : fiducialResults)
                 {
@@ -68,6 +69,7 @@ public class turret {
                         if (Math.abs(tx) > deadband)
                         {
                             turn();
+                            telemetryManager.debug("turning");
                         }
                     }
                 }
