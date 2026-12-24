@@ -7,27 +7,31 @@ import static org.firstinspires.ftc.teamcode.GlobalVars.currentGoalPose;
 import static org.firstinspires.ftc.teamcode.GlobalVars.fiducialLookUp;
 import static org.firstinspires.ftc.teamcode.GlobalVars.partUp;
 
-import com.arcrobotics.ftclib.hardware.ServoEx;
-import com.arcrobotics.ftclib.hardware.SimpleServo;
+import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.TelemetryManager;
-import com.pedropathing.controllers.PIDController;
+//import com.pedropathing.controllers.PIDController;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.GlobalVars;
+import org.firstinspires.ftc.teamcode.PIDController;
 
 import java.util.List;
 
+@Configurable
 public class CRTurret {
+    public static double kP = 0.018, kI = 0, kD = 0.0003;
     private Limelight3A limelight;
-    private CRServo turret;
-    private PIDController controller = new PIDController(0.018, 0.0003, 0.0003);
+//    private CRServo turret;
+    private DcMotorEx turret;
+    private PIDController controller = new PIDController(kP, kI, kD,0);//0.018, 0.0003, 0.0003
     private final double deadband = 1;//degrees
     private double tx;
 
@@ -38,13 +42,15 @@ public class CRTurret {
         limelight.setPollRateHz(20);
         limelight.start();
 
-        turret = hardwareMap.get(CRServo.class, "turret");
+        turret = hardwareMap.get(DcMotorEx.class, "turret");
+        turret.setDirection(DcMotorEx.Direction.REVERSE);
 //        turret = hardwareMap.get(ServoEx.class, "turret");
         //use CR prob
     }
 
     public Command periodic(TelemetryManager telemetryManager)
     {
+        controller.updateConstants(kP, kI, kD, 0);
         return infinite(() -> {
             LLStatus status = limelight.getStatus();
             telemetryManager.debug("Name", "%s",
@@ -71,7 +77,7 @@ public class CRTurret {
                     {
                         if (Math.abs(tx) > deadband)
                         {
-                            turret.setPower(controller.calculate(0, -tx));
+                            turret.setPower(controller.calculate(0, -tx) * Math.signum(tx));
                             telemetryManager.debug("turning");
                         }
                     }
@@ -81,6 +87,10 @@ public class CRTurret {
                         telemetryManager.debug("stopped");
                     }
                 }
+            }
+            else
+            {
+                turret.setPower(0);
             }
         });
     }
