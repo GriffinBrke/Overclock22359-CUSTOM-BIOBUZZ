@@ -38,7 +38,7 @@ public class CRTurret {
     public CRTurret(HardwareMap hardwareMap)
     {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.pipelineSwitch(0);
+        limelight.pipelineSwitch(alliance == GlobalVars.Alliance.RED ? 1 : 0);
         limelight.setPollRateHz(20);
         limelight.start();
 
