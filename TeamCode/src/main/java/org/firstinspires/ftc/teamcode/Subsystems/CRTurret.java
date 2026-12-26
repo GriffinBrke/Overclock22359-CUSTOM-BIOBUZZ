@@ -9,31 +9,32 @@ import static org.firstinspires.ftc.teamcode.GlobalVars.partUp;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.TelemetryManager;
-//import com.pedropathing.controllers.PIDController;
+import com.pedropathing.controllers.PIDController;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.seattlesolvers.solverslib.hardware.AbsoluteAnalogEncoder;
+import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.GlobalVars;
-import org.firstinspires.ftc.teamcode.PIDController;
 
 import java.util.List;
 
 @Configurable
 public class CRTurret {
-    public static double kP = 0.018, kI = 0, kD = 0.0003;
     private Limelight3A limelight;
 //    private CRServo turret;
-    private DcMotorEx turret;
-    private PIDController controller = new PIDController(kP, kI, kD,0);//0.018, 0.0003, 0.0003
+    private CRServoEx turret;
+//    private PIDController controller = new PIDController(0.018, 0.0003, 0.0003);
     private final double deadband = 1;//degrees
     private double tx;
+    private double currentAngle = 0;
 
     public CRTurret(HardwareMap hardwareMap)
     {
@@ -42,15 +43,16 @@ public class CRTurret {
         limelight.setPollRateHz(20);
         limelight.start();
 
-        turret = hardwareMap.get(DcMotorEx.class, "turret");
-        turret.setDirection(DcMotorEx.Direction.REVERSE);
+        double rawForward = 0;
+        turret = new CRServoEx(hardwareMap, "turret", new AbsoluteAnalogEncoder(hardwareMap, "turretEncoder", 3.3, AngleUnit.DEGREES).zero(rawForward - 180), CRServoEx.RunMode.OptimizedPositionalControl);
+        turret.setPIDF(new PIDFCoefficients(0.018, 0.0003, 0.0003, 0));
+//        turret = hardwareMap.get(CRServo.class, "turret");
 //        turret = hardwareMap.get(ServoEx.class, "turret");
         //use CR prob
     }
 
     public Command periodic(TelemetryManager telemetryManager)
     {
-        controller.updateConstants(kP, kI, kD, 0);
         return infinite(() -> {
             LLStatus status = limelight.getStatus();
             telemetryManager.debug("Name", "%s",
@@ -75,22 +77,24 @@ public class CRTurret {
                     GlobalVars.partUp = fiducialLookUp.get(fr.getFiducialId()) != null ? fiducialLookUp.get(fr.getFiducialId()) : partUp;
                     if (fiducialLookUp.get(fr.getFiducialId()) != null)
                     {
-                        if (Math.abs(tx) > deadband)
+                        currentAngle = turret.getAbsoluteEncoder().getCurrentPosition();
+                        if (Math.abs(tx) > deadband && Math.abs(currentAngle) < 160)
                         {
-                            turret.setPower(controller.calculate(0, -tx) * Math.signum(tx));
+                            turret.set(currentAngle + tx);
+//                            turret.setPower(controller.calculate(0, -tx));
                             telemetryManager.debug("turning");
                         }
                     }
                     else
                     {
-                        turret.setPower(0);
+                        turret.set(currentAngle);
                         telemetryManager.debug("stopped");
                     }
                 }
             }
             else
             {
-                turret.setPower(0);
+                turret.set(currentAngle);
             }
         });
     }
@@ -112,14 +116,14 @@ public class CRTurret {
 //        {
 //            targetAngle = 160;
 //        }
-        if (Math.abs(tx) > deadband)
-        {
-            turret.setPower(controller.calculate(0, -tx));
-        }
-        else
-        {
-            turret.setPower(0);
-        }
+//        if (Math.abs(tx) > deadband)
+//        {
+//            turret.setPower(controller.calculate(0, -tx));
+//        }
+//        else
+//        {
+//            turret.setPower(0);
+//        }
 
 //        turret.turnToAngle(targetAngle, AngleUnit.DEGREES);
 //        turret.rotateByAngle(tx, AngleUnit.DEGREES);
