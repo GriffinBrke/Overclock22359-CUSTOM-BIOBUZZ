@@ -1,6 +1,5 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Teleop;
 
-import static org.firstinspires.ftc.teamcode.GlobalVars.poseFactory;
 import static org.firstinspires.ftc.teamcode.Subsystems.shooter.shooterMode;
 
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
